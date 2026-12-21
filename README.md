@@ -2,9 +2,13 @@
 
 # ThreadNest
 
+[![License Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-216456)](LICENSE)
+[![Version 0.2.1](https://img.shields.io/badge/version-0.2.1-2463a6)](https://github.com/saadkhantechion/threadnest/tree/v0.2.1)
+[![Status pre-release](https://img.shields.io/badge/status-pre--release-b45309)](CHANGELOG.md)
+
 Find a conversation you remember by topic, title, or date. ThreadNest adds a collapsible organizer to ChatGPT in Chrome and keeps a searchable index in your browser profile.
 
-**Pre-release · v0.2.1** · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/saadkhantechion/threadnest/issues)
+[Changelog](CHANGELOG.md) · [Report an issue](https://github.com/saadkhantechion/threadnest/issues/new/choose)
 
 > **Shared browser profiles**
 > Anyone using the same Chrome profile can see saved titles and tags, even after you sign out or switch ChatGPT accounts. Use separate Chrome profiles to keep accounts apart.
@@ -49,6 +53,13 @@ Manifest V3, vanilla JavaScript, HTML and CSS. No build step or package installa
 | `manifest.json` | Limits injection to `https://chatgpt.com/*` and declares storage access |
 
 After edits, reload the extension and refresh open ChatGPT tabs. Check that a starred, tagged chat survives a refresh, title filtering works in both views, and no drawer appears on unrelated websites. Please redact chat titles, URLs and personal information from issue reports.
+
+## Contributing
+
+Start with the [contribution guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md).
+[Report a bug](https://github.com/saadkhantechion/threadnest/issues/new?template=bug_report.yml) or [suggest a feature](https://github.com/saadkhantechion/threadnest/issues/new?template=feature_request.yml).
+
+For potential vulnerabilities or exposure of private chat data, follow the [security reporting instructions](SECURITY.md).
 
 ## License
 

@@ -1,0 +1,39 @@
+name: Bug report
+description: Report unexpected behavior in ThreadNest.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Replace personal data with examples. Omit private titles, URLs, IDs, chat text and credentials.
+        For possible data exposure or security issues, follow the [security policy](https://github.com/saadkhantechion/threadnest/blob/main/SECURITY.md).
+  - type: input
+    id: environment
+    attributes:
+      label: ThreadNest version, Chrome version and operating system
+      description: Find the extension version at chrome://extensions.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the Tags view.
+        2. Assign two tags to a test chat.
+        3. Refresh the tab.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include only redacted screenshots or error messages.
+    validations:
+      required: true
