@@ -168,7 +168,7 @@
 
   const panel = document.createElement("aside");
   panel.id = id;
-  panel.setAttribute("aria-label", "Conversation organizer");
+  panel.setAttribute("aria-label", "ThreadNest");
 
   function element(tag, text = "") {
     const node = document.createElement(tag);
@@ -176,14 +176,14 @@
     return node;
   }
 
-  const toggle = element("button", "Organizer");
+  const toggle = element("button", "ThreadNest");
   const drawer = element("section");
   drawer.id = "chatgpt-organizer-drawer";
   toggle.setAttribute("aria-controls", drawer.id);
   const header = element("header");
   const close = element("button", "×");
-  close.setAttribute("aria-label", "Close organizer");
-  header.append(element("strong", "Organizer"), close);
+  close.setAttribute("aria-label", "Close ThreadNest");
+  header.append(element("strong", "ThreadNest"), close);
   const current = element("div");
   const title = element("strong");
   const identifier = element("code");
@@ -446,12 +446,12 @@
     if (disconnected || !chrome.runtime?.id || /extension context invalidated/i.test(error?.message)) {
       disconnected = true;
       clearInterval(timer);
-      status.textContent = "Organizer disconnected. Refresh this ChatGPT tab to reconnect.";
+      status.textContent = "ThreadNest disconnected. Refresh this ChatGPT tab to reconnect.";
       status.hidden = false;
       drawer.replaceChildren(header, status);
       return;
     }
-    status.textContent = "Couldn’t access organizer storage. Refresh this tab and try again.";
+    status.textContent = "Couldn’t access ThreadNest storage. Refresh this tab and try again.";
     status.hidden = false;
   }
 
@@ -634,5 +634,5 @@
     if (!document.hidden && (!drawer.hidden || !paused)) update();
   }, 1500);
   loadSettings();
-  console.info("[ChatGPT Conversation Organizer] Content script initialized.");
+  console.info("[ThreadNest] Content script initialized.");
 })();

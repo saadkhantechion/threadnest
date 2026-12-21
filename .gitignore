@@ -1,0 +1,10 @@
+.DS_Store
+.idea/
+.vscode/
+*.log
+*.zip
+*.crx
+*.pem
+.env
+.env.*
+dist/
