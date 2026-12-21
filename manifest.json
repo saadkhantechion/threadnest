@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "ChatGPT Conversation Organizer",
+  "version": "0.2.1",
+  "description": "Adds a collapsible organizer with tags, date folders and local favorites for ChatGPT.",
+  "permissions": ["declarativeContent", "storage"],
+  "background": { "service_worker": "background.js" },
+  "action": {
+    "default_title": "ChatGPT Conversation Organizer",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [{
+    "matches": ["https://chatgpt.com/*"],
+    "js": ["content.js"],
+    "css": ["content.css"]
+  }]
+}
