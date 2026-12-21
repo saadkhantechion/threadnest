@@ -1,10 +1,7 @@
-(() => {
+function mountThreadNest(scope, store, savedRecords) {
   const id = "chatgpt-organizer-panel";
-  if (document.getElementById(id)) return;
-
-  function conversationId(path) {
-    return path.match(/^\/(?:g\/[^/]+\/)?c\/([\w-]+)\/?$/)?.[1] ?? null;
-  }
+  const { conversationId } = ThreadNestData;
+  let links = new Map();
 
   const dates = new Map();
   const expanded = new Map();
@@ -32,6 +29,8 @@
     return localDay(new Date(ms));
   }
 
+  const monthLabel = new Intl.DateTimeFormat("en", { month: "long" });
+  const weekdayLabel = new Intl.DateTimeFormat("en", { weekday: "long" });
   function renderHistory(chats, today, appendChat) {
     const folders = new Map();
     function folder(parent, path, label) {
@@ -61,8 +60,8 @@
         const [year, month, day] = chat.day.split("-");
         const date = new Date(chat.day + "T12:00:00");
         parent = folder(parent, year, year);
-        parent = folder(parent, year + "-" + month, month + " " + date.toLocaleDateString("en", { month: "long" }));
-        parent = folder(parent, chat.day, day + " " + date.toLocaleDateString("en", { weekday: "long" }));
+        parent = folder(parent, year + "-" + month, month + " " + monthLabel.format(date));
+        parent = folder(parent, chat.day, day + " " + weekdayLabel.format(date));
       } else {
         parent = folder(parent, "unknown", "Unknown Date");
       }
@@ -79,8 +78,8 @@
     input.addEventListener("change", async () => {
       const key = "date:" + chat.id;
       try {
-        if (input.value) await chrome.storage.local.set({ [key]: input.value });
-        else await chrome.storage.local.remove(key);
+        if (input.value) await store.set({ [key]: input.value });
+        else await store.remove(key);
       } catch (error) {
         input.value = dates.get(chat.id) || "";
         storageError(error);
@@ -89,16 +88,10 @@
     return input;
   }
 
-  // Scan on demand so the popup reflects newly loaded rows, even after dismissal.
+  // Only inspect matching sidebar anchors supplied by the profile watcher.
   function sidebarChats() {
     const chats = new Map();
-    const roots = "nav, aside, [role=navigation], #stage-slideover-sidebar, #sidebar";
-    for (const link of document.querySelectorAll(`:is(${roots}) a[href*="/c/"]`)) {
-      if (link.origin !== location.origin || link.closest('#chatgpt-organizer-panel, main, [hidden], [inert], [aria-hidden="true"]')) continue;
-      const id = conversationId(link.pathname);
-      if (!id || chats.has(id) || !link.getClientRects().length ||
-          getComputedStyle(link).visibility !== "visible") continue;
-
+    for (const [id, link] of links) {
       const title = link.innerText.trim() || link.getAttribute("aria-label") || "Untitled chat";
       const raw = link.dataset.createdAt || link.dataset.createTime ||
         link.querySelector('time[itemprop="dateCreated"]')?.dateTime;
@@ -119,7 +112,7 @@
   let failed = false;
 
   async function remember(live) {
-    if (!ready || paused || writing || failed || disconnected || document.hidden) return;
+    if (paused || writing || failed || disconnected || document.hidden) return;
     const batch = {};
     for (const { id, title, path, created } of live) {
       const previous = index.get(id);
@@ -139,7 +132,7 @@
     if (!Object.keys(batch).length) return;
     writing = true;
     try {
-      await chrome.storage.local.set(batch);
+      await store.set(batch);
     } catch (error) {
       observed.clear();
       failed = true;
@@ -159,12 +152,6 @@
     }
     return [...all.values()];
   }
-
-  chrome.runtime.onMessage.addListener((message, sender, respond) => {
-    if (message.type === "listSidebarChats") {
-      respond({ current: conversationId(location.pathname), chats: combinedChats(sidebarChats()).map(({ id, title, path }) => ({ id, title, path })) });
-    }
-  });
 
   const panel = document.createElement("aside");
   panel.id = id;
@@ -294,8 +281,8 @@
       const key = "tags:" + id;
       save.disabled = true;
       try {
-        if (tags.length) await chrome.storage.local.set({ [key]: { title, path, tags } });
-        else await chrome.storage.local.remove(key);
+        if (tags.length) await store.set({ [key]: { title, path, tags } });
+        else await store.remove(key);
         editor.hidden = true;
         status.hidden = true;
       } catch (error) {
@@ -350,19 +337,18 @@
   controls.className = "indexControls";
   const total = element("label");
   const clear = element("button");
-  clear.disabled = true;
   controls.append(total, clear);
   drawer.append(controls);
   clear.onclick = async () => {
-    if (!paused && !confirm("Clear indexed chats for this Chrome profile and pause indexing? Favorites, tags and date settings will stay.")) return;
+    if (!paused && !confirm("Clear indexed chats for this ThreadNest profile and pause indexing? Favorites, tags and date settings will stay.")) return;
     clear.disabled = true;
     try {
       if (paused) {
-        await chrome.storage.local.set({ indexPaused: false });
+        await store.set({ indexPaused: false });
       } else {
-        await chrome.storage.local.set({ indexPaused: true });
-        const keys = Object.keys(await chrome.storage.local.get(null)).filter(key => key.startsWith("index:"));
-        if (keys.length) await chrome.storage.local.remove(keys);
+        await store.set({ indexPaused: true });
+        const keys = Object.keys(await store.get(null)).filter(key => key.startsWith("index:"));
+        if (keys.length) await store.remove(keys);
       }
       failed = false;
       status.hidden = true;
@@ -379,9 +365,9 @@
   // One key per chat lets independent edits from different tabs coexist.
   const prefix = "favorite:";
   const favorites = new Map();
-  let ready = false;
 
   function applySetting(key, value) {
+    if (key === "startCollapsed") return;
     if (key === "indexPaused") {
       paused = value === true;
       observed.clear();
@@ -435,7 +421,7 @@
   // A stale content script can throw before Chrome returns a promise.
   async function savePreference(values) {
     try {
-      await chrome.storage.local.set(values);
+      await store.set(values);
     } catch (error) {
       storageError(error);
     }
@@ -445,7 +431,7 @@
   function storageError(error) {
     if (disconnected || !chrome.runtime?.id || /extension context invalidated/i.test(error?.message)) {
       disconnected = true;
-      clearInterval(timer);
+
       status.textContent = "ThreadNest disconnected. Refresh this ChatGPT tab to reconnect.";
       status.hidden = false;
       drawer.replaceChildren(header, status);
@@ -455,27 +441,10 @@
     status.hidden = false;
   }
 
-  async function loadSettings() {
-    try {
-      const saved = await chrome.storage.local.get(null);
-      for (const [key, value] of Object.entries(saved)) applySetting(key, value);
-      chrome.storage.onChanged.addListener((changes, area) => {
-        if (area !== "local") return;
-        for (const [key, change] of Object.entries(changes)) applySetting(key, change.newValue);
-        update();
-      });
-      ready = true;
-      clear.disabled = false;
-      update();
-    } catch (error) {
-      storageError(error);
-    }
-  }
-
   function configureStar(button, chat) {
     const saved = favorites.has(chat.id);
     button.className = "star";
-    button.disabled = !ready;
+    button.disabled = false;
     button.textContent = saved ? "★" : "☆";
     button.title = saved ? "Remove from favorites" : "Add to favorites";
     button.setAttribute("aria-label", button.title + " — " + chat.title);
@@ -484,8 +453,8 @@
       button.disabled = true;
       status.hidden = true;
       try {
-        if (saved) await chrome.storage.local.remove(key);
-        else await chrome.storage.local.set({ [key]: { title: chat.title, path: chat.path } });
+        if (saved) await store.remove(key);
+        else await store.set({ [key]: { title: chat.title, path: chat.path } });
       } catch (error) {
         storageError(error);
       } finally {
@@ -498,14 +467,18 @@
   let previousTitle;
   let staleTitle;
   let lastRows;
-  function update() {
+  let cachedLive = [];
+  function update(discover = false) {
     if (disconnected) return;
     if (!chrome.runtime?.id) {
       storageError();
       return;
     }
-    const live = sidebarChats();
-    remember(live);
+    if (discover === true) {
+      cachedLive = sidebarChats();
+      remember(cachedLive);
+    }
+    const live = cachedLive;
     if (drawer.hidden) return;
     total.textContent = (paused ? "Paused" : index.size + " indexed") + " · " + live.length + " loaded";
     clear.textContent = paused ? "Resume indexing" : "Clear index";
@@ -528,13 +501,12 @@
     const today = localDay(new Date());
     const names = tagged.get(chatId)?.tags;
     currentTags.hidden = !chatId;
-    currentTags.disabled = !ready;
     currentTags.textContent = names ? "# " + names.join(" · ") : "+ Tags";
     currentTags.title = "Edit tags for " + title.textContent;
     currentTags.onclick = () => editTags({ id: chatId, title: title.textContent, path: location.pathname });
     byDate.setAttribute("aria-pressed", String(view === "dates"));
     byTag.setAttribute("aria-pressed", String(view === "tags"));
-    const rows = JSON.stringify([query, view, today, ready, chatId, [...favorites], chats.map(chat => [chat.path, chat.title, chat.day, chat.estimated])]);
+    const rows = JSON.stringify([query, view, today, chatId, [...favorites], chats.map(chat => [chat.path, chat.title, chat.day, chat.estimated])]);
     if (rows === lastRows) return;
     lastRows = rows;
     const loaded = new Map(chats.map(chat => [chat.id, chat]));
@@ -577,10 +549,10 @@
       row.addEventListener("click", event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         // Use ChatGPT's own navigation when the original row is still available.
-        const native = sidebarChats().find(item => item.id === chat.id);
+        const native = links.get(chat.id);
         if (native) {
           event.preventDefault();
-          native.link.click();
+          native.click();
         }
         if (window.innerWidth < 900) setOpen(false);
       });
@@ -588,7 +560,6 @@
       const edit = element("button", "#");
       const tags = tagged.get(chat.id)?.tags;
       edit.className = "tagControl";
-      edit.disabled = !ready;
       edit.title = "Edit tags for " + chat.title + (tags ? " · " + tags.join(", ") : "");
       edit.setAttribute("aria-label", edit.title);
       if (tags) edit.textContent += tags.length;
@@ -603,7 +574,7 @@
     }
   }
 
-  let timer;
+
   function setOpen(open) {
     if (!open) editor.hidden = true;
     drawer.hidden = !open;
@@ -628,11 +599,26 @@
       else collapse();
     }
   });
-  window.navigation.addEventListener("currententrychange", update);
-  setOpen(window.innerWidth >= 1400);
-  timer = setInterval(() => {
-    if (!document.hidden && (!drawer.hidden || !paused)) update();
-  }, 1500);
-  loadSettings();
-  console.info("[ThreadNest] Content script initialized.");
-})();
+  for (const [key, value] of Object.entries(savedRecords)) applySetting(key, value);
+  drawer.hidden = savedRecords.startCollapsed || window.innerWidth < 1400;
+  toggle.hidden = !drawer.hidden;
+  toggle.setAttribute("aria-expanded", String(!drawer.hidden));
+  return {
+    scope,
+    apply: applySetting,
+    refresh(next) {
+      links = next;
+      update(true);
+    },
+    snapshot() {
+      return {
+        current: conversationId(location.pathname),
+        chats: combinedChats(cachedLive).map(({ id, title, path }) => ({ id, title, path }))
+      };
+    },
+    dispose() {
+      disconnected = true;
+      panel.remove();
+    }
+  };
+}

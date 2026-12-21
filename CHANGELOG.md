@@ -1,5 +1,12 @@
 # ThreadNest changelog
 
+## 0.3.0 · Pre-release
+
+- Added opt-in local profiles matched by visible chat IDs. Earlier unscoped data stays separate until explicit import.
+- Added indexing and drawer preferences, JSON backup and restore, and profile and browser-wide deletion controls.
+- Replaced unconditional 1.5-second scans with sidebar change detection and periodic checks. Title filters reuse the latest sidebar scan.
+- Published a privacy policy covering shared-device limitations and migration.
+
 ## [0.2.1](https://github.com/saadkhantechion/threadnest/tree/v0.2.1) · Pre-release
 
 - Introduced the ThreadNest name, extension icons and source installation guide.

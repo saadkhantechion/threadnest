@@ -1,11 +1,27 @@
-async function showChats() {
+const start = document.querySelector("#start");
+let active = "";
+document.querySelector("#settings").onclick = () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL("settings.html") + "#" + active });
+};
+start.onclick = () => {
+  start.disabled = true;
+  showChats("startProfile").finally(() => { start.disabled = false; });
+};
+
+async function showChats(type = "listSidebarChats") {
   const status = document.querySelector("p");
   const list = document.querySelector("nav");
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const { current, chats } = await chrome.tabs.sendMessage(tab.id, {
-      type: "listSidebarChats"
+    const { current, chats, scope, setup, error } = await chrome.tabs.sendMessage(tab.id, {
+      type
     });
+    start.hidden = !setup;
+    active = scope || "";
+    if (error || setup) {
+      status.textContent = error || "No matching local profile. Scroll to a previously saved chat or create a profile to index titles, IDs and paths on this device.";
+      return;
+    }
     if (!chats.length) {
       status.textContent = "No chats found. Expand the ChatGPT sidebar and reopen this popup.";
       return;

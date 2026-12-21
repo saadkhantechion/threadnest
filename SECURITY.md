@@ -21,4 +21,4 @@ Omit credentials, cookies, tokens, personal chat titles, conversation links and 
 
 ThreadNest is in pre-release. Security fixes target the current development branch, `main`. Reports about older versions are welcome. Include the affected version even if you cannot reproduce the issue on the latest code.
 
-Local storage is shared by ChatGPT accounts in the same Chrome profile. Use separate profiles when account separation matters. **Clear index** leaves favorites, tags and preferences in place. See the [local data guide](README.md#local-data-and-limits).
+Chat ID matching separates local records on a best-effort basis. A shared chat may match the wrong profile. Browser profile access permits local data management. Use separate profiles when account separation matters. **Clear index** leaves favorites, tags and preferences in place. See the [local data guide](README.md#local-data-and-limits).

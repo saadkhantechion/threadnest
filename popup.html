@@ -17,6 +17,8 @@
       a[aria-current] { background: #24b48a26; font-weight: 600; }
       a[aria-current]::before { content: "● "; color: #15956f; }
       a:hover, a:focus-visible { background: #8883; }
+      button { margin: 8px 0 4px 10px; padding: 7px 10px; cursor: pointer; border-radius: 8px; border: 1px solid #8886; background: transparent; color: inherit; }
+      button:hover { background: #26ae8526; }
     </style>
   </head>
   <body>
@@ -24,6 +26,8 @@
       <h1>ThreadNest</h1>
       <p role="status">Checking ChatGPT…</p>
     </header>
+    <button id="start" hidden>Create local profile</button>
+    <button id="settings">Settings and backups</button>
     <nav aria-label="Open conversation in a new tab"></nav>
   </body>
 </html>

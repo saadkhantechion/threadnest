@@ -3,24 +3,37 @@
 # ThreadNest
 
 [![License Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-216456)](LICENSE)
-[![Version 0.2.1](https://img.shields.io/badge/version-0.2.1-2463a6)](https://github.com/saadkhantechion/threadnest/tree/v0.2.1)
+[![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-2463a6)](https://github.com/saadkhantechion/threadnest/blob/main/CHANGELOG.md)
 [![Status pre-release](https://img.shields.io/badge/status-pre--release-b45309)](CHANGELOG.md)
 
 Find a conversation you remember by topic, title, or date. ThreadNest adds a collapsible organizer to ChatGPT in Chrome and keeps a searchable index in your browser profile.
 
 [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/saadkhantechion/threadnest/issues/new/choose)
 
-> **Shared browser profiles**
-> Anyone using the same Chrome profile can see saved titles and tags, even after you sign out or switch ChatGPT accounts. Use separate Chrome profiles to keep accounts apart.
+> **Upgrading from 0.2.x?** Keep your existing installation. Earlier records stay separate until you choose to import them. See [profiles and backups](#profiles-and-backups).
 
 ## Install from source
 
-1. Download the [v0.2.1 source ZIP](https://github.com/saadkhantechion/threadnest/archive/refs/tags/v0.2.1.zip) and extract it, or clone this repository.
+1. Download the [main branch ZIP](https://github.com/saadkhantechion/threadnest/archive/refs/heads/main.zip) and extract it, or clone this repository.
 2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
 3. Choose **Load unpacked** and select the folder containing `manifest.json`. Keep that folder in place.
-4. Open or refresh [ChatGPT](https://chatgpt.com/). Click **ThreadNest** on the right if the drawer is closed.
+4. Open or refresh [ChatGPT](https://chatgpt.com/). Expand the native sidebar and make sure at least one conversation is visible.
+5. Click **ThreadNest** in Chrome’s Extensions menu. Choose **Create local profile** to start indexing. Pin the toolbar icon for quick access to settings.
 
 Already using the unpacked extension? Update the files in the same folder, click **Reload** on the extension card, and refresh each ChatGPT tab. Removing the extension clears its local storage.
+
+## Profiles and backups
+
+ThreadNest matches chat IDs in the visible native sidebar with saved profiles. A unique match opens the organizer. No matches or multiple matches keep it locked. If your usual profile is missing, load an older saved chat in the native sidebar before creating a new profile. A collapsed sidebar can lock the drawer.
+
+**This is a convenience feature, not an identity check.** Shared chats can cause an incorrect match. Use separate Chrome profiles for different people or sensitive accounts. Read the [privacy policy](PRIVACY.md).
+
+Open the toolbar popup and choose **Settings and backups**.
+
+- **Upgrade:** Export old data first. If all old records belong to this account, choose **Import into this profile**. Check your favorites and tags before erasing old data. Leave mixed-account records separate.
+- **Back up:** Export JSON and keep it private. Restore merges records and replaces matching keys. Load a chat from the backup first. Restore rejects conflicting profile IDs and does not transfer profile markers.
+- **Control indexing:** Pause or resume discovery without removing saved entries. Start collapsed applies on the next page load.
+- **Erase:** Clear the index, erase this profile, or erase all ThreadNest records including earlier versions. Browser downloads remain on disk.
 
 ## Find and organize chats
 
@@ -33,11 +46,11 @@ Already using the unpacked extension? Update the files in the same folder, click
 
 ## Local data and limits
 
-ThreadNest checks rendered sidebar links about every 1.5 seconds while the tab is visible, even with the drawer closed. It cannot discover chats that have never appeared there. Deleted and archived links can remain in the index.
+ThreadNest checks sidebar changes and periodically verifies visible tabs, even with the drawer closed. It cannot discover chats that have never appeared there. Deleted and archived links can remain in the index.
 
 The extension stores IDs, titles, paths, available creation dates, date overrides, favorites, tags and view preferences in `chrome.storage.local`. It does not save message bodies, send metadata to a server, or require an API key.
 
-**Clear index** removes indexed records and pauses indexing across tabs. Loaded chats can still appear. Favorites, tags and date preferences remain. Choose **Resume indexing** to start again.
+**Clear index** removes indexed records and pauses indexing across tabs. Loaded chats can still appear. Favorites, tags, date preferences and initial profile markers remain. Choose **Resume indexing** to start again.
 
 Date grouping uses your assigned date first, then explicit creation metadata. For some version 8 UUIDs, ThreadNest interprets the first eight hexadecimal characters as Unix seconds. This heuristic can be wrong. Dates use the local time zone. Remaining chats appear under **Unknown Date**.
 
@@ -47,6 +60,8 @@ Manifest V3, vanilla JavaScript, HTML and CSS. No build step or package installa
 
 | Component | Role |
 | --- | --- |
+| `profiles.js`, `data.js` | Profile matching, scoped storage and backup validation |
+| `settings.html`, `settings.js`, `settings.css` | Settings and local backups |
 | `content.js`, `content.css` | Sidebar discovery, local index and organizer |
 | `background.js` | Enables the toolbar action on ChatGPT using `declarativeContent` |
 | `popup.html`, `popup.js` | Toolbar conversation list |

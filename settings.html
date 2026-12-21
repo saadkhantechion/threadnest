@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThreadNest settings</title>
+  <link rel="stylesheet" href="settings.css">
+  <script defer src="data.js"></script>
+  <script defer src="settings.js"></script>
+</head>
+<body>
+  <main>
+    <header><img src="icons/icon-48.png" alt="" width="48" height="48"><h1>ThreadNest settings</h1></header>
+    <p id="notice" role="status"></p>
+    <section id="profile" hidden>
+      <h2>Local profile</h2>
+      <p id="summary"></p>
+      <label><input id="indexing" type="checkbox"> Save newly discovered chats</label>
+      <label><input id="collapsed" type="checkbox"> Always start with the drawer collapsed</label>
+      <p>Narrow windows start collapsed by default. Pausing keeps your existing index. Up to ten initial chat IDs stay as profile markers even after clearing the index.</p>
+      <button id="clear">Clear index and pause</button>
+      <h2>Backup and restore</h2>
+      <p>Backups include titles, chat links, dates, tags, favorites and preferences in readable JSON. Keep the file private. Restore merges records, replacing matching keys. Use files from this account only.</p>
+      <button id="export">Export JSON</button>
+      <button id="restore">Restore JSON</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+      <button class="danger" id="erase">Erase this profile</button>
+    </section>
+    <section id="legacy" hidden>
+      <h2>Earlier versions</h2>
+      <p>Older records may combine accounts. Export a copy before importing. Only import if all records belong to this profile. Your original records stay separate until you erase them.</p>
+      <button id="oldExport">Export old data</button>
+      <button id="migrate">Import into this profile</button>
+      <button class="danger" id="oldDelete">Erase old data</button>
+    </section>
+    <section>
+      <h2>Privacy on this device</h2>
+      <p>ThreadNest checks for a matching chat in the native sidebar. Shared chats or a shared Chrome profile can expose saved data. Use separate Chrome profiles for stronger separation.</p>
+      <p>Open settings from the toolbar popup to manage the matched profile. Anyone with access to this browser profile can manage local storage.</p>
+      <button class="danger" id="reset">Erase all ThreadNest data</button>
+    </section>
+  </main>
+</body>
+</html>
