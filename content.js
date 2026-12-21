@@ -31,42 +31,66 @@ function mountThreadNest(scope, store, savedRecords) {
 
   const monthLabel = new Intl.DateTimeFormat("en", { month: "long" });
   const weekdayLabel = new Intl.DateTimeFormat("en", { weekday: "long" });
+  // Build only expanded branches. Large groups expose additional rows on demand.
+  const pageLimits = new Map();
+  function appendPage(parent, chats, appendChat, key) {
+    let offset = 0;
+    function more() {
+      const end = Math.min(chats.length, offset ? offset + 60 : pageLimits.get(key) || 60);
+      if (offset) pageLimits.set(key, end);
+      while (offset < end) appendChat(chats[offset++], parent);
+      if (offset === chats.length) return;
+      const next = element("button", "Show more · " + (chats.length - offset) + " left");
+      next.className = "more";
+      next.onclick = () => {
+        next.remove();
+        more();
+      };
+      parent.append(next);
+    }
+    more();
+  }
+
   function renderHistory(chats, today, appendChat) {
-    const folders = new Map();
-    function folder(parent, path, label) {
-      if (!folders.has(path)) {
+    function branch(parent, items, depth) {
+      const groups = new Map();
+      for (const chat of items) {
+        const path = chat.day ? chat.day.slice(0, [4, 7, 10][depth]) : "unknown";
+        if (!groups.has(path)) groups.set(path, []);
+        groups.get(path).push(chat);
+      }
+      for (const [path, group] of groups) {
         const node = element("details");
         const summary = element("summary");
-        const total = element("b");
+        const total = element("b", String(group.length));
+        let label = path === "unknown" ? "Unknown Date" : path;
+        if (depth > 0) {
+          const date = new Date(group[0].day + "T12:00:00");
+          label = path.slice(-2) + " " + (depth === 1 ? monthLabel : weekdayLabel).format(date);
+        }
         summary.append(label, total);
         node.append(summary);
-        node.open = query ? true : expanded.get(path) ?? (path === "unknown" || today.startsWith(path));
+        const initial = path === "unknown" || today.startsWith(path);
+        node.open = query ? true : expanded.get(path) ?? initial;
+        let built = false;
+        function populate() {
+          if (!node.open || built) return;
+          built = true;
+          if (depth === 2 || path === "unknown") appendPage(node, group, appendChat, "date:" + path);
+          else branch(node, group, depth + 1);
+        }
         node.addEventListener("toggle", () => {
-          if (query || !node.isConnected || node.open === (expanded.get(path) ?? (path === "unknown" || today.startsWith(path)))) return;
+          if (!node.isConnected) return;
+          populate();
+          if (query || node.open === (expanded.get(path) ?? initial)) return;
           expanded.set(path, node.open);
           savePreference({ ["folder:" + path]: node.open });
         });
         parent.append(node);
-        folders.set(path, { node, total, size: 0 });
+        populate();
       }
-      const entry = folders.get(path);
-      entry.total.textContent = String(++entry.size);
-      return entry.node;
     }
-
-    for (const chat of [...chats].sort((a, b) => b.day.localeCompare(a.day))) {
-      let parent = list;
-      if (chat.day) {
-        const [year, month, day] = chat.day.split("-");
-        const date = new Date(chat.day + "T12:00:00");
-        parent = folder(parent, year, year);
-        parent = folder(parent, year + "-" + month, month + " " + monthLabel.format(date));
-        parent = folder(parent, chat.day, day + " " + weekdayLabel.format(date));
-      } else {
-        parent = folder(parent, "unknown", "Unknown Date");
-      }
-      appendChat(chat, parent);
-    }
+    branch(list, [...chats].sort((a, b) => b.day.localeCompare(a.day)), 0);
   }
 
   function datePicker(chat) {
@@ -223,6 +247,7 @@ function mountThreadNest(scope, store, savedRecords) {
   search.spellcheck = false;
   let query = "";
   function filterTitles() {
+    pageLimits.clear();
     query = search.value.trim().toLowerCase();
     list.scrollTop = 0;
     update();
@@ -320,11 +345,19 @@ function mountThreadNest(scope, store, savedRecords) {
       heading.append(element("b", String(chats.length)));
       folder.append(heading);
       folder.open = openGroups.get(key) ?? (key === null);
+      let built = false;
+      function populate() {
+        if (!folder.open || built) return;
+        built = true;
+        appendPage(folder, chats, appendChat, key === null ? "untagged" : "tag:" + key);
+      }
       folder.addEventListener("toggle", () => {
-        if (folder.isConnected) openGroups.set(key, folder.open);
+        if (!folder.isConnected) return;
+        openGroups.set(key, folder.open);
+        populate();
       });
       list.append(folder);
-      for (const chat of chats) appendChat(chat, folder);
+      populate();
     }
     for (const [key, entry] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
       group(key, "# " + entry.name, entry.chats);
@@ -494,6 +527,7 @@ function mountThreadNest(scope, store, savedRecords) {
       ? chats.find(chat => chat.id === chatId)?.title || favorites.get(chatId)?.title || (usable && tabTitle) || "Title unavailable"
       : "No conversation selected";
     identifier.textContent = chatId || "";
+    title.title = chatId ? title.textContent + " · " + chatId : title.textContent;
 
     currentStar.hidden = !chatId;
     if (chatId) configureStar(currentStar, { id: chatId, title: title.textContent, path: location.pathname });
@@ -517,7 +551,7 @@ function mountThreadNest(scope, store, savedRecords) {
     const saved = [...favorites.values()].map(chat => loaded.get(chat.id) || chat).filter(matchesTitle);
     list.replaceChildren(element("small", "Favorites · " + saved.length));
     if (!query && !favorites.size) list.append(element("p", "Select ☆ to save a chat here."));
-    for (const chat of saved) appendChat(chat);
+    appendPage(list, saved, appendChat, "favorites");
     let visible = matches.length;
     if (view === "tags") {
       visible = renderTags(loaded, matches, appendChat);

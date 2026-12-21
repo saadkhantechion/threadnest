@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ThreadNest",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Organize ChatGPT conversations with tags, favorites, date folders and local title search.",
   "permissions": [
     "declarativeContent",

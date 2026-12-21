@@ -5,7 +5,19 @@ const scope = location.hash.slice(1);
 const notice = text => { $("notice").textContent = text; };
 let active = false;
 
+function showUsage() {
+  const limit = db.QUOTA_BYTES;
+  db.getBytesInUse(null).then(bytes => {
+    $("capacity").max = limit;
+    $("capacity").value = bytes;
+    $("capacity").hidden = false;
+    const used = bytes < 1024 ? bytes + " B" : (bytes / 1024).toLocaleString(undefined, {maximumFractionDigits: 1}) + " KiB";
+    $("bytes").textContent = used + " of " + (limit / 1048576).toFixed(1) + " MiB across all profiles and earlier data.";
+  }).catch(() => { $("bytes").textContent = "Storage measurement unavailable."; });
+}
+
 function render(all) {
+  showUsage();
   active = /^tn:[\w-]+:$/.test(scope) && Object.keys(all).some(k => k.startsWith(scope + "anchor:"));
   $("profile").hidden = !active;
   $("legacy").hidden = !Object.keys(records(all, "")).length;
@@ -14,6 +26,11 @@ function render(all) {
   const data = records(all, scope);
   const count = kind => Object.keys(data).filter(k => k.startsWith(kind + ":")).length;
   $("summary").textContent = count("index") + " indexed · " + count("favorite") + " favorites · " + count("tags") + " tagged";
+  const tagNames = new Set();
+  for (const [key, value] of Object.entries(data)) {
+    if (key.startsWith("tags:")) for (const tag of value.tags) tagNames.add(tag.toLowerCase());
+  }
+  $("coverage").textContent = tagNames.size + " unique tags · " + count("date") + " manual dates";
   $("indexing").checked = !data.indexPaused;
   $("collapsed").checked = data.startCollapsed === true;
 }

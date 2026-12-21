@@ -1,5 +1,12 @@
 # ThreadNest changelog
 
+## 0.4.0 · Source build
+
+- Added a first-use data notice and searchable, paged results in the toolbar popup.
+- Added storage usage across profiles, unique tag counts and manual date counts in settings.
+- Deferred rendering of collapsed groups and split long lists into pages.
+- Improved keyboard focus, small-window layouts and self-install instructions.
+
 ## 0.3.0 · Pre-release
 
 - Added opt-in local profiles matched by visible chat IDs. Earlier unscoped data stays separate until explicit import.

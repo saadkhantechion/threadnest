@@ -1,33 +1,23 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>ThreadNest</title>
-    <script src="popup.js" defer></script>
-    <style>
-      :root { color-scheme: light dark; }
-      body { width: 320px; margin: 0; font: 14px system-ui, sans-serif; }
-      header { padding: 16px; background: #163832; color: white; }
-      h1 { margin: 0; font-size: 17px; }
-      p { margin: 5px 0 0; color: #c4e7db; font-size: 13px; }
-      nav { max-height: 380px; overflow-y: auto; padding: 6px; }
-      nav:empty { display: none; }
-      a { display: block; padding: 10px; color: inherit; text-decoration: none;
-          border-radius: 8px; overflow-wrap: anywhere; }
-      a[aria-current] { background: #24b48a26; font-weight: 600; }
-      a[aria-current]::before { content: "● "; color: #15956f; }
-      a:hover, a:focus-visible { background: #8883; }
-      button { margin: 8px 0 4px 10px; padding: 7px 10px; cursor: pointer; border-radius: 8px; border: 1px solid #8886; background: transparent; color: inherit; }
-      button:hover { background: #26ae8526; }
-    </style>
-  </head>
-  <body>
-    <header>
-      <h1>ThreadNest</h1>
-      <p role="status">Checking ChatGPT…</p>
-    </header>
-    <button id="start" hidden>Create local profile</button>
-    <button id="settings">Settings and backups</button>
-    <nav aria-label="Open conversation in a new tab"></nav>
-  </body>
+<head>
+  <meta charset="utf-8">
+  <title>ThreadNest</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header><img src="icons/icon-48.png" alt="" width="36" height="36"><h1>ThreadNest</h1></header>
+  <p role="status">Checking the sidebar…</p>
+  <section id="welcome" hidden>
+    <h2>Start with your sidebar</h2>
+    <p>ThreadNest reads sidebar links to match a profile. If you already have one, scroll to a saved chat and reopen this popup.</p>
+    <p>Creating a profile saves chat IDs, titles, paths and available dates on this device as you scroll. It also saves tags, favorites and preferences. Message bodies stay out of the index.</p>
+    <p>Shared chats can match the wrong profile. Use separate Chrome profiles on shared devices.</p>
+    <button id="start">Create profile and start indexing</button>
+  </section>
+  <input type="search" hidden placeholder="Find a conversation" aria-label="Filter titles" autocomplete="off">
+  <nav aria-label="Open conversation in a new tab"></nav>
+  <footer><button id="settings">Settings and backups</button><a href="https://github.com/saadkhantechion/threadnest/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy</a></footer>
+</body>
 </html>

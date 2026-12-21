@@ -3,7 +3,7 @@
 # ThreadNest
 
 [![License Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-216456)](LICENSE)
-[![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-2463a6)](https://github.com/saadkhantechion/threadnest/blob/main/CHANGELOG.md)
+[![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-2463a6)](https://github.com/saadkhantechion/threadnest/blob/main/CHANGELOG.md)
 [![Status pre-release](https://img.shields.io/badge/status-pre--release-b45309)](CHANGELOG.md)
 
 Find a conversation you remember by topic, title, or date. ThreadNest adds a collapsible organizer to ChatGPT in Chrome and keeps a searchable index in your browser profile.
@@ -14,13 +14,24 @@ Find a conversation you remember by topic, title, or date. ThreadNest adds a col
 
 ## Install from source
 
+ThreadNest is available as source for personal testing and development. Chrome’s [unpacked installation](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) requires Developer mode. Only load code you trust. Updates are manual.
+
+**Before indexing:** ThreadNest automatically reads rendered sidebar links and saves chat metadata after you opt in. [OpenAI’s Terms of Use](https://openai.com/policies/terms-of-use/) restrict automated or programmatic extraction. Whether this use is permitted remains unresolved. Check the terms applicable to your account before enabling indexing. Installing from source does not exempt anyone from those terms.
+
 1. Download the [main branch ZIP](https://github.com/saadkhantechion/threadnest/archive/refs/heads/main.zip) and extract it, or clone this repository.
 2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
 3. Choose **Load unpacked** and select the folder containing `manifest.json`. Keep that folder in place.
 4. Open or refresh [ChatGPT](https://chatgpt.com/). Expand the native sidebar and make sure at least one conversation is visible.
-5. Click **ThreadNest** in Chrome’s Extensions menu. Choose **Create local profile** to start indexing. Pin the toolbar icon for quick access to settings.
+5. Click **ThreadNest** in Chrome’s Extensions menu. Read the local data notice. Choose **Create profile and start indexing** if you want to enable it. Pin the toolbar icon for quick access to settings.
 
-Already using the unpacked extension? Update the files in the same folder, click **Reload** on the extension card, and refresh each ChatGPT tab. Removing the extension clears its local storage.
+### Update an existing installation
+
+1. Export a backup from **ThreadNest → Settings and backups** and keep it private.
+2. Replace the source files in the original extension folder. For a clean Git clone tracking main, run `git pull --ff-only` there.
+3. On `chrome://extensions`, click **Reload** on the existing ThreadNest card. Refresh every open ChatGPT tab.
+4. Check your saved chats and tags. If your profile is missing, expand the sidebar and load a previously indexed conversation.
+
+Keep the extension installed in the same directory. Removing it clears local storage. Loading another copy from a different folder may create a separate extension with empty storage.
 
 ## Profiles and backups
 
@@ -28,7 +39,7 @@ ThreadNest matches chat IDs in the visible native sidebar with saved profiles. A
 
 **This is a convenience feature, not an identity check.** Shared chats can cause an incorrect match. Use separate Chrome profiles for different people or sensitive accounts. Read the [privacy policy](PRIVACY.md).
 
-Open the toolbar popup and choose **Settings and backups**.
+Open the toolbar popup and choose **Settings and backups**. The storage meter covers all local profiles and older data. Counts below it cover the matched profile only.
 
 - **Upgrade:** Export old data first. If all old records belong to this account, choose **Import into this profile**. Check your favorites and tags before erasing old data. Leave mixed-account records separate.
 - **Back up:** Export JSON and keep it private. Restore merges records and replaces matching keys. Load a chat from the backup first. Restore rejects conflicting profile IDs and does not transfer profile markers.
@@ -38,7 +49,7 @@ Open the toolbar popup and choose **Settings and backups**.
 ## Find and organize chats
 
 - **Build your index.** Scroll through ChatGPT’s sidebar once to load older chats. The indexed count shows how many ThreadNest remembers. The loaded count reflects the current sidebar.
-- **Search by title.** Type a few words in the filter. Matching ignores capitalization. Press Escape in the field to clear it.
+- **Search by title.** Search the drawer or toolbar popup by title. Use **Show more** for longer lists. Matching ignores capitalization. Press Escape in the field to clear it.
 - **Save favorites.** Select ☆ beside a chat to keep it at the top of both views. Select ★ to remove it.
 - **Browse by date.** Expand year, month and day folders. An ≈ marks an estimated date. Use the calendar to assign a date or clear your override.
 - **Browse by tag.** Click **+ Tags** or **#**, enter comma-separated names such as `Research, Design`, and save. The chat appears in both groups. Named groups start collapsed and Untagged starts open.

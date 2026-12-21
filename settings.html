@@ -12,9 +12,15 @@
   <main>
     <header><img src="icons/icon-48.png" alt="" width="48" height="48"><h1>ThreadNest settings</h1></header>
     <p id="notice" role="status"></p>
+    <section id="usage">
+      <h2>Storage on this device</h2>
+      <meter id="capacity" min="0" max="1" value="0" aria-label="Chrome local storage used" hidden></meter>
+      <p id="bytes" role="status">Checking local storage…</p>
+    </section>
     <section id="profile" hidden>
       <h2>Local profile</h2>
       <p id="summary"></p>
+      <p id="coverage"></p>
       <label><input id="indexing" type="checkbox"> Save newly discovered chats</label>
       <label><input id="collapsed" type="checkbox"> Always start with the drawer collapsed</label>
       <p>Narrow windows start collapsed by default. Pausing keeps your existing index. Up to ten initial chat IDs stay as profile markers even after clearing the index.</p>

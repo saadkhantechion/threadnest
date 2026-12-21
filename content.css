@@ -167,3 +167,23 @@
   font-size: 12px;
   & button { font-size: 12px; padding: 6px 9px; box-shadow: none; }
 }
+
+#chatgpt-organizer-panel {
+  & :focus-visible { outline: 2px solid #20ad86; outline-offset: -2px; }
+  & input[type=search], & form input { box-sizing: border-box; min-height: 36px; }
+  & header, & footer, & input[type=search] { flex-shrink: 0; }
+  & button.more { background: #26ae851c; color: inherit; font-size: 13px; margin: 6px; padding: 8px 12px; }
+  & button.more:hover { background: #26ae8533; }
+  & nav { scrollbar-width: thin; }
+  & nav a { min-height: 36px; box-sizing: border-box; }
+  & nav span { gap: 1px; }
+  & nav span:hover { background: #78958a12; border-radius: 9px; }
+  & div button.tagControl { display: block; }
+  & div button.tagControl[hidden] { display: none; }
+}
+@media (max-height: 640px) {
+  #chatgpt-organizer-panel { top: 12px; }
+  #chatgpt-organizer-panel section { max-height: calc(100dvh - 24px); overflow: auto; }
+  #chatgpt-organizer-panel div { padding: 8px 12px; }
+  #chatgpt-organizer-panel nav { min-height: 100px; }
+}
