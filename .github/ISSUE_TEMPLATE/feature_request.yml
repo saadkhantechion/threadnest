@@ -4,7 +4,9 @@ title: "[Feature] "
 body:
   - type: markdown
     attributes:
-      value: This is public. Use fictional examples and omit private conversation details.
+      value: |
+        This is public. Use fictional examples and omit private conversation details.
+        For suspected vulnerabilities or data exposure, [report privately](https://github.com/saadkhantechion/threadnest/security/advisories/new).
   - type: textarea
     id: problem
     attributes:

@@ -57,9 +57,9 @@ After edits, reload the extension and refresh open ChatGPT tabs. Check that a st
 ## Contributing
 
 Start with the [contribution guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md).
-[Report a bug](https://github.com/saadkhantechion/threadnest/issues/new?template=bug_report.yml) or [suggest a feature](https://github.com/saadkhantechion/threadnest/issues/new?template=feature_request.yml).
+[Report a bug](https://github.com/saadkhantechion/threadnest/issues/new?template=bug_report.yml), [suggest a feature](https://github.com/saadkhantechion/threadnest/issues/new?template=feature_request.yml), or [ask a question](https://github.com/saadkhantechion/threadnest/issues/new?template=question.yml).
 
-For potential vulnerabilities or exposure of private chat data, follow the [security reporting instructions](SECURITY.md).
+[Report security vulnerabilities privately](https://github.com/saadkhantechion/threadnest/security/advisories/new). See the [security policy](SECURITY.md) for what to include.
 
 ## License
 

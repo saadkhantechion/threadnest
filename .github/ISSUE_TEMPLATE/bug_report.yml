@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         This report is public. Replace personal data with examples. Omit private titles, URLs, IDs, chat text and credentials.
-        For possible data exposure or security issues, follow the [security policy](https://github.com/saadkhantechion/threadnest/blob/main/SECURITY.md).
+        For possible data exposure or security issues, [report privately](https://github.com/saadkhantechion/threadnest/security/advisories/new).
   - type: input
     id: environment
     attributes:

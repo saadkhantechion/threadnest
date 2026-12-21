@@ -1,0 +1,21 @@
+name: Ask a question
+description: Get help installing or using ThreadNest.
+title: "[Question] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Questions are public. Use fictional examples and omit private chat titles, links, IDs and account details.
+        For suspected vulnerabilities or data exposure, [report privately](https://github.com/saadkhantechion/threadnest/security/advisories/new).
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+      description: Describe what you want to do and where you need help.
+    validations:
+      required: true
+  - type: textarea
+    id: attempts
+    attributes:
+      label: What have you tried?
+      description: Include your Chrome and ThreadNest versions if relevant.

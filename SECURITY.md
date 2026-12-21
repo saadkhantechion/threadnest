@@ -2,10 +2,9 @@
 
 If ThreadNest exposes chat metadata, accesses an unexpected site or behaves in a way that puts someone’s data at risk, please keep the details private.
 
-## Contact the maintainer
+## Report privately
 
-1. Visit the [repository Security tab](https://github.com/saadkhantechion/threadnest/security). If **Report a vulnerability** is available, use it to submit a private report.
-2. If that option is unavailable, [open a blank issue](https://github.com/saadkhantechion/threadnest/issues/new) with the title **Private contact requested**. Include only a request for a confidential reporting channel. The issue is public. Wait for the maintainer to arrange a private channel before sharing details.
+[Report a vulnerability to ThreadNest maintainers](https://github.com/saadkhantechion/threadnest/security/advisories/new). Sign in to GitHub and submit the private report. You can also choose **Report a vulnerability** on the [Security tab](https://github.com/saadkhantechion/threadnest/security).
 
 Never post a proof of concept, sensitive logs, personal contact details or chat data in a public issue or pull request.
 

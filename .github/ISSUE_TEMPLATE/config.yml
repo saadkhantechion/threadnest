@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/saadkhantechion/threadnest/security/advisories/new
+    about: Send a private report to ThreadNest maintainers about a vulnerability or possible data exposure.

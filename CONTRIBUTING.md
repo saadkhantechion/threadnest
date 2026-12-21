@@ -4,7 +4,7 @@ You can help by reproducing a bug, improving a guide, testing a change, or sendi
 
 ## Start with a small example
 
-Search [existing issues](https://github.com/saadkhantechion/threadnest/issues) before opening a [bug report or feature request](https://github.com/saadkhantechion/threadnest/issues/new/choose). For a larger change, describe the workflow and tradeoffs before investing time in a patch.
+Search [existing issues](https://github.com/saadkhantechion/threadnest/issues) before opening a [bug report, feature request or question](https://github.com/saadkhantechion/threadnest/issues/new/choose). For a larger change, describe the workflow and tradeoffs before investing time in a patch.
 
 Use invented chat names and sample data. Public reports, screenshots and logs can reveal titles, conversation IDs, email addresses or browser tabs. Remove those details before sharing.
 
